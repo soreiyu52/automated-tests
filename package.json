@@ -1,0 +1,19 @@
+{
+  "name": "test-spec-manager",
+  "version": "1.0.0",
+  "description": "テスト仕様書管理ツール - Markdown形式でテストケースを管理",
+  "main": "main.js",
+  "scripts": {
+    "start": "node src/backend/server.js",
+    "electron": "electron main.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "electron": "^42.0.1",
+    "exceljs": "^4.4.0",
+    "express": "^5.2.1"
+  }
+}

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>テスト仕様書管理ツール</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="container">
+    <!-- ヘッダー -->
+    <div class="header">
+      <h1>テスト仕様書管理ツール</h1>
+      <div class="header-actions">
+        <button onclick="selectFolder()">フォルダを選択</button>
+        <button class="primary" onclick="openCreateModal()">新規作成</button>
+        <button onclick="exportToExcel()">Excel出力</button>
+        <button class="optimize" onclick="openOptimizeModal()">最適化</button>
+      </div>
+    </div>
+
+    <!-- フォルダ選択エリア -->
+    <div class="folder-section">
+      <span style="font-weight: 600; color: #2c3e50; flex-shrink: 0;">選択フォルダ:</span>
+      <div class="folder-path empty" id="folderPath">フォルダを選択してください</div>
+    </div>
+
+    <!-- メインコンテンツ -->
+    <div class="content">
+      <div class="list-container">
+        <div id="errorContainer"></div>
+        <div id="warningContainer"></div>
+
+        <!-- 統計情報 -->
+        <div id="statsContainer" style="display: none;">
+          <div class="stats">
+            <div class="stat-item">
+              <div class="stat-label">総テストケース数</div>
+              <div class="stat-value" id="totalCases">0</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">優先度 高</div>
+              <div class="stat-value" id="highPriority">0</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">優先度 中</div>
+              <div class="stat-value" id="mediumPriority">0</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">優先度 低</div>
+              <div class="stat-value" id="lowPriority">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 空の状態 -->
+        <div class="empty-state" id="listEmpty">
+          <div class="empty-state-icon">📁</div>
+          <p>フォルダを選択してテストケースを管理しましょう</p>
+          <p style="font-size: 12px; color: #ccc;">フォルダ内のMarkdownファイルが自動で読み込まれます</p>
+        </div>
+
+        <!-- テーブル -->
+        <div class="table-wrapper" id="tableWrapper" style="display: none;">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 50px;">No.</th>
+                <th style="width: 150px;">テスト項目名</th>
+                <th style="width: 70px;">優先度</th>
+                <th style="width: 150px;">前提条件</th>
+                <th style="width: 200px;">テスト手順</th>
+                <th style="width: 200px;">期待される結果</th>
+                <th style="width: 100px;">アクション</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 作成/編集モーダル -->
+  <div class="modal" id="caseModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title" id="modalTitle">新規テストケース</div>
+      </div>
+      <form id="caseForm" onsubmit="saveCase(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">MODULE <span class="required">*</span></label>
+            <div class="input-group">
+              <select id="module" required>
+                <option value="">--- 選択してください ---</option>
+              </select>
+              <button type="button" id="newModuleBtn" onclick="toggleNewModule()">新規</button>
+            </div>
+            <input type="text" id="newModule" placeholder="新しいMODULE名" style="display: none; margin-top: 8px;">
+          </div>
+          <div class="form-group">
+            <label class="form-label">優先度</label>
+            <select id="priority">
+              <option value="高">高</option>
+              <option value="中" selected>中</option>
+              <option value="低">低</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">テスト項目名 <span class="required">*</span></label>
+          <input type="text" id="title" required placeholder="例: ログイン機能">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">前提条件</label>
+          <textarea id="preconditions" placeholder="テスト実行前の条件を記入"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">テスト手順 <span class="required">*</span></label>
+          <textarea id="steps" required placeholder="実行する操作をステップごとに記入&#10;例：&#10;1. ログイン画面を開く&#10;2. メールアドレスを入力&#10;3. パスワードを入力"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">期待される結果 <span class="required">*</span></label>
+          <textarea id="expected" required placeholder="期待される出力や動作を記入"></textarea>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" onclick="closeModal()">キャンセル</button>
+          <button type="submit" class="btn-save">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 最適化モーダル -->
+  <div class="modal" id="optimizeModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title">連番最適化</div>
+      </div>
+      <div id="optimizeContent"></div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

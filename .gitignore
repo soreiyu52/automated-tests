@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+out/
+release/
+.DS_Store
+*.log
+.env
+.env.*
+.claude/settings.local.json
+.claude/launch.json
